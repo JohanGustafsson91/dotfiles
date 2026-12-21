@@ -10,22 +10,21 @@ return {
 		local telescope = require("telescope")
 		local actions = require("telescope.actions")
 
-		local current_path_display = "smart"
+		local current_path_display = "filename_first"
 
 		local function toggle_path_display()
-			current_path_display = (current_path_display == "smart") and "absolute" or "smart"
+			current_path_display = (current_path_display == "filename_first") and "absolute" or "filename_first"
 			print("Telescope path display set to: " .. current_path_display)
 		end
 
+		vim.api.nvim_set_hl(0, "TelescopeResultsComment", { fg = "#708DA3" })
 		telescope.setup({
 			defaults = {
-				path_display = function(_, path)
-					if current_path_display == "absolute" then
-						return path
-					end
-					-- smart: show only filename, but include parent if ambiguous
-					local tail = require("telescope.utils").path_tail(path)
-					return tail
+				path_display = function(opts, path)
+					return require("telescope.utils").transform_path({
+						cwd = opts.cwd,
+						path_display = { current_path_display },
+					}, path)
 				end,
 				mappings = {
 					i = {

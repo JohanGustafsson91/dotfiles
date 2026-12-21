@@ -41,6 +41,7 @@ opt.splitbelow = true -- Horizontal splits open below
 
 -- Swapfile
 opt.swapfile = false -- Disable swapfile creation (prevents .swp files)
+opt.undofile = true
 
 -- Folding (use treesitter folds but start with everything open)
 opt.foldlevel = 99
