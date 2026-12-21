@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Firefox Preview 1080p
+Exec=/home/johan/bin/firefox-kiosk --1080p
+Icon=firefox-esr
+Terminal=false
+StartupNotify=false
+Categories=Network;WebBrowser;

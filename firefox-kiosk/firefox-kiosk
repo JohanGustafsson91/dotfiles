@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -eu
+umask 077
+
+profile="${XDG_DATA_HOME:-$HOME/.local/share}/firefox-kiosk"
+name="Firefox Kiosk"
+if [[ "${1:-}" == --1080p ]]; then
+    name="Firefox Preview 1080p"
+    if i3-msg -t get_tree | jq -e 'any(.. | objects; (.window_properties.class? // "") | test("^Kiosk1080-[0-9]+$"))' >/dev/null; then
+        rofi -e "$name är redan öppet. Gå till WS4 med Super+F4. Stäng fönstret med Super+Shift+Q om du vill starta om det."
+        exit 0
+    fi
+    profile+="-1080p"
+fi
+previous="$profile/last-url"
+mkdir -p "$profile"
+
+suggestion=/dev/null
+if [[ -f "$previous" ]]; then
+    suggestion="$previous"
+fi
+url=$(rofi -dmenu -i -p "$name · URL" -l 1 < "$suggestion") || exit 0
+[[ -n "$url" ]] || exit 0
+
+if [[ "$url" != *://* ]]; then
+    url="http://$url"
+fi
+if [[ ! "$url" =~ ^https?://[^/?#[:space:]]+([/?#].*)?$ ]]; then
+    rofi -e 'Ange en HTTP- eller HTTPS-adress.'
+    exit 1
+fi
+
+printf '%s\n' "$url" > "$previous"
+firefox=(/usr/bin/firefox-esr --no-remote --profile "$profile" --kiosk)
+if [[ "${1:-}" != --1080p ]]; then
+    exec "${firefox[@]}" "$url"
+fi
+
+# The 1080p profile scales its fixed viewport in chrome/userChrome.css.
+window_class="Kiosk1080-$$"
+"${firefox[@]}" --class "$window_class" "$url" &
+pid=$!
+# Wait for the kiosk window even if Firefox has not requested fullscreen.
+for ((attempt=0; attempt<100; attempt++)); do
+    kill -0 "$pid" 2>/dev/null || break
+    id=$(i3-msg -t get_tree | jq -r --arg class "$window_class" '
+        first(.. | objects | select(.window_properties.class == $class) | .id)
+    ')
+    if [[ -n "$id" ]]; then
+        # Firefox may reapply fullscreen while its first page is loading.
+        sleep 1
+        i3-msg "[con_id=$id] fullscreen disable, floating disable"
+        exit 0
+    fi
+    sleep 0.1
+done
+rofi -e 'Kunde inte anpassa Firefox-fönstret till 1080p.'
+exit 1

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Firefox Kiosk
+Exec=/home/johan/bin/firefox-kiosk
+Icon=firefox-esr
+Terminal=false
+StartupNotify=false
+Categories=Network;WebBrowser;
