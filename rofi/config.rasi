@@ -11,68 +11,58 @@ configuration {
 @theme "/dev/null"
 
 * {
-  bg: #011423;
-  bg-alt: #0e2a3f;
-
-  fg: #CBE0F0;
-  fg-alt: #5C7A91;
-
-  background-color: @bg;
-
-  border: 0;
+  night: #011423;
+  panel: #0B2538;
+  ink: #CBE0F0;
+  muted: #8CA9BE;
+  mint: #47FF9C;
+  background-color: transparent;
+  text-color: @ink;
   margin: 0;
   padding: 0;
   spacing: 0;
+  border: 0;
 }
 
 window {
-  width: 45%;
-}
-
-element {
-  padding: 8 0;
-  text-color: @fg-alt;
-}
-
-element selected {
-  text-color: #47FF9C;
-}
-
-element-text {
-  text-color: inherit;
-  vertical-align: 0.5;
-}
-
-element-icon {
-  size: 30;
-  padding: 0 10 0 0;
-}
-
-entry {
-  background-color: @bg-alt;
-  padding: 12;
-  text-color: @fg;
-}
-
-inputbar {
-  children: [prompt, entry];
-}
-
-listview {
-  padding: 8 12;
-  background-color: @bg;
-  columns: 1;
-  lines: 8;
+  width: 48%;
+  background-color: @night;
+  border: 2px;
+  border-color: #426894;
+  padding: 12px;
 }
 
 mainbox {
-  background-color: @bg;
-  children: [inputbar, listview];
+  children: [inputbar, message, listview];
+  spacing: 10px;
 }
 
-prompt {
-  background-color: @bg-alt;
-  enabled: true;
-  padding: 12 0 0 12;
-  text-color: @fg;
+inputbar {
+  children: [prompt, entry, case-indicator];
+  background-color: @panel;
+  padding: 14px;
+  spacing: 14px;
 }
+
+prompt { text-color: @mint; }
+entry { placeholder: "Search…"; placeholder-color: @muted; }
+case-indicator { text-color: #C792EA; }
+textbox { padding: 6px 12px; text-color: #A7C9FF; }
+listview { columns: 1; lines: 8; spacing: 2px; }
+
+element {
+  padding: 9px 14px;
+  spacing: 12px;
+  border: 0 0 0 3px;
+  border-color: @night;
+}
+
+element active { text-color: #82AAFF; }
+element urgent { text-color: #FF5874; }
+element selected {
+  background-color: @panel;
+  text-color: @mint;
+  border-color: @mint;
+}
+element-text { text-color: inherit; vertical-align: 0.5; }
+element-icon { size: 24px; }
