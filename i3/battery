@@ -1,13 +1,12 @@
 #!/bin/sh
 
-line=$(acpi -b 2>/dev/null | sed -n '1p')
+battery=/sys/class/power_supply/BAT0
+status=$(cat "$battery/status" 2>/dev/null)
+percent=$(cat "$battery/capacity" 2>/dev/null)
 
 if [ "${BLOCK_BUTTON:-}" = 1 ]; then
-    notify-send 'Battery' "$(printf '%s' "$line" | sed 's/^Battery [^:]*: //')" >/dev/null 2>&1
+    notify-send 'Battery' "${status:-Unknown} ${percent:+$percent%}" >/dev/null 2>&1
 fi
-
-status=$(printf '%s\n' "$line" | sed -n 's/^Battery [^:]*: \([^,]*\), \([0-9][0-9]*\)%.*/\1/p')
-percent=$(printf '%s\n' "$line" | sed -n 's/^Battery [^:]*: [^,]*, \([0-9][0-9]*\)%.*/\1/p')
 
 if [ -z "$percent" ]; then
     text=' n/a'

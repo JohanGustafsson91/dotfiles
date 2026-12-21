@@ -1,0 +1,15 @@
+#!/bin/sh
+
+if ! devices=$(timeout 3 kdeconnect-cli --list-available --id-only 2>/dev/null); then
+    status='?'
+    color='#FFCC66'
+elif [ -n "$devices" ]; then
+    status='✓'
+    color='#47FF9C'
+else
+    status='✗'
+    color='#5C7A91'
+fi
+
+text="󰄜 $status"
+printf '%s\n%s\n%s\n' "$text" "$text" "$color"
