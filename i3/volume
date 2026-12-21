@@ -1,20 +1,159 @@
-#!/bin/bash
+#!/usr/bin/python3
+"""i3blocks volume and default audio output selector."""
 
-case "${BLOCK_BUTTON:-}" in
-    1) pavucontrol >/dev/null 2>&1 & ;;
-    3) pactl set-sink-mute @DEFAULT_SINK@ toggle >/dev/null 2>&1 ;;
-    4) pactl set-sink-volume @DEFAULT_SINK@ +5% >/dev/null 2>&1 ;;
-    5) pactl set-sink-volume @DEFAULT_SINK@ -5% >/dev/null 2>&1 ;;
-esac
+import json
+import os
+import re
+import subprocess
+import time
+from typing import NamedTuple
 
-mute=$(pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | awk '{print $2}')
-volume=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]\+%' | head -1)
 
-if [ -z "$mute" ] || [ -z "$volume" ]; then
-    printf '󰕾  n/a\n󰕾  n/a\n#5C7A91\n'
-elif [ "$mute" = "yes" ]; then
-    printf '󰖁  muted\n󰖁  muted\n#5C7A91\n'
-else
-    text="󰕾  $volume"
-    printf '%s\n%s\n#9CDCFE\n' "$text" "$text"
-fi
+SPEAKER = "󰕾"
+HEADPHONES = "󰋋"
+MUTED = "󰖁"
+DIM = "#5C7A91"
+BLUE = "#9CDCFE"
+PROFILE_TIMEOUT_SECONDS = 3
+DEFAULT = "@DEFAULT_SINK@"
+MAX_LABEL_LENGTH = 24
+UNAVAILABLE = (f"{SPEAKER}  n/a", f"{SPEAKER}  n/a", DIM)
+
+
+def pactl(*args):
+    return subprocess.check_output(["pactl", *args], text=True, stderr=subprocess.PIPE).strip()
+
+
+def devices(kind):
+    return json.loads(pactl("-f", "json", "list", kind))
+
+
+def active_port(sink):
+    return next((port for port in sink.get("ports", [])
+                 if port["name"] == sink.get("active_port")), {})
+
+
+def device_label(sink):
+    port = active_port(sink)
+    kind = port.get("type")
+    description = " ".join(sink["description"].split())
+    if sink.get("properties", {}).get("device.bus") == "bluetooth":
+        icon = HEADPHONES if kind in ("Headphones", "Headset") else SPEAKER
+        return icon, description
+    if kind == "Speaker":
+        return SPEAKER, "Speakers"
+    if kind == "Headphones":
+        return HEADPHONES, "Headphones"
+    if kind == "HDMI":
+        number = re.search(r"HDMI\s*(\d+)", port["name"])
+        if number:
+            return SPEAKER, f"HDMI {number[1]}"
+    return SPEAKER, description
+
+
+def status():
+    default = pactl("get-default-sink")
+    sink = next((s for s in devices("sinks") if s["name"] == default), None)
+    if not sink or not sink.get("volume"):
+        return UNAVAILABLE
+    icon, name = device_label(sink)
+    if len(name) > MAX_LABEL_LENGTH:
+        name = name[:MAX_LABEL_LENGTH - 1] + "…"
+    if sink["mute"]:
+        return f"{MUTED}  {name}", f"{MUTED}  muted", DIM
+    volume = next(iter(sink["volume"].values()))["value_percent"]
+    return f"{icon}  {name}  {volume}", f"{icon}  {volume}", BLUE
+
+
+class Profile(NamedTuple):
+    card: dict
+    port: str
+    name: str
+
+
+def profile_choices():
+    # The laptop exposes the speaker and headphone jack in separate HiFi profiles.
+    for card in devices("cards"):
+        if not card.get("ports") or not card["active_profile"].startswith("HiFi"):
+            continue
+        for port, label in (("[Out] Speaker", f"{SPEAKER}  Speakers"),
+                            ("[Out] Headphones", f"{HEADPHONES}  Headphones")):
+            info = card["ports"].get(port)
+            if not info or info["availability"] == "not available":
+                continue
+            profiles = info["profiles"]
+            if card["active_profile"] in profiles:
+                continue
+            for profile in profiles:
+                if profile.startswith("HiFi") and card["profiles"][profile]["available"]:
+                    yield label, Profile(card, port, profile)
+                    break
+
+
+def select_profile(choice):
+    card, port, profile = choice
+    pactl("set-card-profile", card["name"], profile)
+    try:
+        deadline = time.monotonic() + PROFILE_TIMEOUT_SECONDS
+        while time.monotonic() < deadline:
+            for sink in devices("sinks"):
+                if (sink["properties"].get("device.id") == str(card["index"])
+                        and sink.get("active_port") == port):
+                    pactl("set-default-sink", sink["name"])
+                    return
+            time.sleep(0.1)
+        raise TimeoutError(port)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pactl("set-card-profile", card["name"], card["active_profile"])
+        raise
+
+
+def choose_output():
+    default = pactl("get-default-sink")
+    choices = []
+    for sink in devices("sinks"):
+        if active_port(sink).get("availability") == "not available" and sink["name"] != default:
+            continue
+        icon, name = device_label(sink)
+        choices.append((f"{icon}  {name}", sink["name"]))
+    choices.extend(profile_choices())
+    if not choices:
+        return
+    choices.sort(key=lambda choice: choice[1] != default)
+    rows = [f"{'✓' if target == default else ' '}  {label}" for label, target in choices]
+    result = subprocess.run(
+        ["rofi", "-dmenu", "-i", "-no-custom", "-no-show-icons", "-format", "i",
+         "-theme-str", "window { width: 48ch; } listview { fixed-height: false; }",
+         "-p", "Audio output"],
+        input="\n".join(rows), capture_output=True, text=True,
+    )
+    if result.returncode == 1:
+        return
+    result.check_returncode()
+    target = choices[int(result.stdout)][1]
+    if isinstance(target, Profile):
+        select_profile(target)
+    elif target != default:
+        pactl("set-default-sink", target)
+
+
+def click(button):
+    if button == "1":
+        subprocess.Popen(["pavucontrol"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif button == "2":
+        choose_output()
+    elif button == "3":
+        pactl("set-sink-mute", DEFAULT, "toggle")
+    elif button in ("4", "5"):
+        pactl("set-sink-volume", DEFAULT, "+5%" if button == "4" else "-5%")
+
+
+if __name__ == "__main__":
+    try:
+        click(os.getenv("BLOCK_BUTTON"))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        subprocess.run(["notify-send", "Audio", "Could not change audio settings."], check=False)
+    try:
+        print(*status(), sep="\n")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        print(*UNAVAILABLE, sep="\n")
