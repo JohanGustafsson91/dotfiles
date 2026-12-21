@@ -94,6 +94,15 @@ Store local environment variables containing secret values there. Never copy
 real tokens into the repository. `.gitignore` also excludes `.bash_secrets` files.
 SSH keys are installed separately; the `persist-ssh` alias expects `~/.ssh/id_ed25519`.
 
+## Audio output in i3blocks
+
+The volume block shows the default output and its volume. Middle-click to
+choose an output in Rofi. The current default is marked with a check.
+On this laptop, selecting Speakers can also switch the built-in card from
+its headphone profile to its speaker profile. Applications pinned to a
+specific output can still use that output. Left-click opens pavucontrol,
+right-click toggles mute and scrolling adjusts volume in 5% steps.
+
 ## Do not disturb in i3blocks
 
 Left-click `🔔` to pause Dunst notifications, including Chrome desktop
@@ -380,6 +389,22 @@ The application launcher entry is `i3/vasttrafik.desktop`; install it in
 `~/.local/share/applications/` to open the same menu from Rofi.
 
 ## Browsers
+
+The two Rofi entries in `firefox-kiosk/` share a URL prompt and use separate
+Firefox ESR profiles. **Firefox Kiosk** opens in full screen. **Firefox Preview
+1080p** fits a fixed 1920 × 1080 viewport inside a tiled window on WS4.
+Use `Super+f` to toggle full screen.
+
+For manual installation, link these files individually. Adjust the absolute
+path in both desktop entries if your home directory differs from `/home/johan`.
+Restart the preview after changing the profile files.
+
+| Repository file | Destination |
+| --- | --- |
+| `firefox-kiosk/firefox-kiosk` | `~/bin/firefox-kiosk` |
+| `firefox-kiosk/*.desktop` | `~/.local/share/applications/` |
+| `firefox-kiosk/user.js` | `~/.local/share/firefox-kiosk-1080p/user.js` |
+| `firefox-kiosk/chrome/userChrome.css` | `~/.local/share/firefox-kiosk-1080p/chrome/userChrome.css` |
 
 Firefox is used for the machine interface and assigned to WS4 by i3. The rule
 also applies to “Fix app workspaces” in the system menu. Regular Chrome windows
