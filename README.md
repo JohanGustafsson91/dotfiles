@@ -73,6 +73,8 @@ packages. Installation on a fresh computer has not yet been verified.
 - Shell and development: Bash, bash-completion, Git, tmux, fzf, ripgrep,
   Neovim, lazygit, Starship, NVM/Node.js, pnpm and Go.
 - Delayed suspend on lid close: `python3-dbus` and `python3-gi`.
+- Mod+X background dimming (60% while focused): `picom`, `gir1.2-gtk-3.0`,
+  `gir1.2-wnck-3.0` and `python3-gi-cairo`.
 - Neovim/plugins: a C compiler and make, Python with virtual environment support,
   unzip, curl, an X11 clipboard tool such as xclip, and xmllint.
 - The lock screen script uses ImageMagick's `import` and `convert`.

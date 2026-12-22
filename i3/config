@@ -51,6 +51,12 @@ floating_modifier $mod
 bindsym $mod+Return exec alacritty
 bindsym $mod+Shift+Return workspace $ws2; exec alacritty
 
+# Toggle the global Codex conversation on the current workspace.
+exec --no-startup-id PATH="$PATH:$HOME/.local/bin" picom --config /dev/null --backend xrender
+exec --no-startup-id /usr/bin/python3 ~/.config/scripts/scratchpad-overlay.py
+bindsym --release $mod+x exec --no-startup-id bash ~/.config/scripts/scratchpad.sh
+for_window [instance="^johan-codex$"] move scratchpad, scratchpad show, resize set 85 ppt 80 ppt, move position center
+
 # Printscreens
 bindsym $mod+Shift+s exec flameshot gui
 
