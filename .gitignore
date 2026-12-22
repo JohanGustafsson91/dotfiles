@@ -24,3 +24,8 @@ __pycache__/
 # Local snapshots of the active i3 config
 /i3/config.before-*
 /i3/config.*.bak
+/scripts/code-in-tmux.two-windows.sh.bak
+
+# Local Trello board launcher and icon
+/i3/trello.desktop
+/i3/trello.png

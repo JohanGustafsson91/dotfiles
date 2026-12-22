@@ -19,8 +19,14 @@ HOME_FILES = {
     "tmux/.tmux.conf": ".tmux.conf",
 }
 EXCLUDED_FILES = {
+    "i3/start-work.desktop",
+    "i3/start-work.svg",
+    "i3/trello.desktop",
+    "i3/trello.png",
     "i3/vasttrafik",
     "i3/vasttrafik.desktop",
+    "scripts/scratchpad.sh",
+    "scripts/scratchpad-overlay.py",
     "scripts/office-monitors.sh",
     "scripts/home-three-monitors.sh",
     "scripts/office-three-monitors.sh",
@@ -36,11 +42,12 @@ def private_content(relative_path, content):
     elif relative_path == "bash/.bash_aliases":
         content = re.sub(r"^jira-[\w-]+\(\) \{\n.*?^\}\n", "", content, flags=re.M | re.S)
         content = re.sub(r"^alias screen-[23]=.*\n", "", content, flags=re.M)
-    elif relative_path == "i3/config":
+    elif relative_path in ("i3/config", "i3/SHORTCUTS.md"):
         content = "\n".join(
             line for line in content.splitlines()
             if not any(marker in line for marker in (
-                "crx_", 'class="Slack"',
+                "crx_", "Slack", "Outlook", "Codex", "scratchpad",
+                "picom --config", "Dictation", "dictation-test", "vasttrafik", "Västtrafik",
                 "xinput set-prop", "map-touchscreen.py", "chatgpt.com", "ChatGPT",
             ))
         ) + "\n"
