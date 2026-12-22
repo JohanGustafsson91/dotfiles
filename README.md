@@ -491,9 +491,31 @@ the old placement is no longer used. The next selection uses the current setup.
 
 ## Desktop appearance and formatting
 
-The desktop uses the Night Owl background with a mint focus accent. i3 gaps are
-6 px inner / 4 px outer; terminal padding remains 10 px. Neovim uses thin buffer
-separators and a simplified status line with matching colors.
+**Night Owl Studio** uses the original Night Owl bar with a muted blue
+workspace highlight. Mint marks the focused window and Rofi selection.
+Gaps (6 px inner, 4 px outer)
+disappear for a single tiled window. Neovim uses matching colors.
+
+Press **Super+F12** to search the
+[keyboard cheat sheet](i3/SHORTCUTS.md). The search reads the Markdown
+tables directly. Keep each shortcut row in the form `| keys | action |`.
+
+Find **Start Work** in Rofi with **Super+D**. It starts missing Chrome,
+Outlook and Teams windows using the Default Chrome profile, arranges only
+workspaces 1, 2, 8 and 9, then opens the project picker on 2. Running it
+again focuses the same Start Work terminal, including a project already
+selected there. Messenger and Trello stay on their existing screens.
+The launcher uses the local icon in `~/.config/i3/start-work.svg`.
+To install it on this machine, link `i3/start-work.desktop` into
+`~/.local/share/applications/` using an absolute symlink target.
+
+**Super+P** opens the existing fzf project picker on workspace 2.
+**Super+Shift+P** also prompts for a tmux session name. **Super+Shift+W**
+runs `scripts/night_owl.py arrange` on demand using current display geometry.
+It leaves applications running and does not change monitor settings.
+Three screens show Chat, Code and Web when available. With more screens
+the outer ones keep their roles and Code uses the middle screen to the right.
+See the cheat sheet for one and two screens.
 
 CPU, memory, temperature and disk blocks stay hidden below their warning
 thresholds: 70%, 75%, 70°C and 75%, respectively. Missing readings still show

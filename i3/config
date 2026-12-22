@@ -2,6 +2,17 @@
 
 set $mod Mod4
 
+set $ws1 "1: "
+set $ws2 "2: "
+set $ws3 "3: 󰍸"
+set $ws4 "4: 󰘦"
+set $ws5 "5: 󰭹"
+set $ws6 "6: 󰚩"
+set $ws7 "7: 󰒲"
+set $ws8 "8: "
+set $ws9 "9: "
+set $ws10 "10: "
+
 # ============================================================
 # Font
 # ============================================================
@@ -13,6 +24,9 @@ font pango:MesloLGL Nerd Font Propo 11.5
 # ============================================================
 
 exec --no-startup-id dex --autostart --environment i3
+
+# Dictation
+exec --no-startup-id /home/johan/code/dictation-test/start.sh --start-hidden
 
 # ============================================================
 # Lock screen before suspend
@@ -49,7 +63,7 @@ floating_modifier $mod
 # ============================================================
 
 bindsym $mod+Return exec alacritty
-bindsym $mod+Shift+Return workspace $ws2; exec alacritty
+bindsym $mod+Shift+Return workspace --no-auto-back-and-forth number $ws2; exec alacritty
 
 # Toggle the global Codex conversation on the current workspace.
 exec --no-startup-id PATH="$PATH:$HOME/.local/bin" picom --config /dev/null --backend xrender
@@ -143,16 +157,22 @@ bindsym $mod+a focus parent
 # Workspaces
 # ============================================================
 
-set $ws1 "1: "
-set $ws2 "2: "
-set $ws3 "3: 󰍸"
-set $ws4 "4: 󰘦"
-set $ws5 "5: 󰭹"
-set $ws6 "6: 󰚩"
-set $ws7 "7: 󰒲"
-set $ws8 "8: "
-set $ws9 "9: "
-set $ws10 "10: "
+# Night Owl Studio
+set $studio exec --no-startup-id /usr/bin/python3 ~/.config/scripts/night_owl.py
+bindsym $mod+F12 $studio keys
+bindsym $mod+Shift+w $studio arrange
+bindsym $mod+p $studio project
+bindsym $mod+Shift+p $studio named
+bindsym $mod+n exec --no-startup-id dunstctl set-paused toggle
+bindsym $mod+t exec --no-startup-id test -x ~/.config/i3/vasttrafik && ~/.config/i3/vasttrafik --menu
+bindsym $mod+i [urgent=oldest] focus
+bindsym $mod+z layout toggle tabbed split
+
+# Send the focused container, leaving its siblings on this screen.
+bindsym $mod+Ctrl+Shift+h move container to output left
+bindsym $mod+Ctrl+Shift+j move container to output down
+bindsym $mod+Ctrl+Shift+k move container to output up
+bindsym $mod+Ctrl+Shift+l move container to output right
 
 # ============================================================
 # Workspace switching
@@ -197,9 +217,9 @@ bindsym $mod+F9 workspace number $ws9
 bindsym $mod+F10 workspace number $ws10
 
 # Temporarily bring a workspace to the center screen, or restore it.
-bindsym $mod+c mode "Center workspace: F1-F10 / Escape"
+bindsym $mod+c mode "Centre  ·  F1–F10  /  Esc"
 
-mode "Center workspace: F1-F10 / Escape" {
+mode "Centre  ·  F1–F10  /  Esc" {
     bindsym F1 mode "default"; exec --no-startup-id /usr/bin/python3 ~/.config/scripts/center-workspace.py 1
     bindsym F2 mode "default"; exec --no-startup-id /usr/bin/python3 ~/.config/scripts/center-workspace.py 2
     bindsym F3 mode "default"; exec --no-startup-id /usr/bin/python3 ~/.config/scripts/center-workspace.py 3
@@ -269,16 +289,18 @@ bindsym $mod+Tab workspace back_and_forth
 # ============================================================
 
 # Applications on workspaces
-# PWA instance IDs are stable per Chrome profile, but change if an app is reinstalled.
+# Chrome PWAs use chrome-<app-id>-<profile> or the older crx_<app-id>.
 # Keep specific PWA rules before the generic Chrome rule.
-assign [instance="crx_bbdeiblfgdokhlblpgeaokenkfknecgl"] $ws3 
+assign [instance="^(crx_bbdeiblfgdokhlblpgeaokenkfknecgl|chrome-bbdeiblfgdokhlblpgeaokenkfknecgl-.+)$"] $ws3
 # ChatGPT private PWA
 assign [instance="chatgpt.com"] $ws6
 # Outlook and Microsoft Teams PWAs
-assign [instance="crx_faolnafnngnfdaknnbpnkhgohbobgegn"] $ws8
-assign [instance="crx_ompifgpmddkgmclendfeacglnodjjndh"] $ws9
-assign [class="Google-chrome"] $ws1
+assign [instance="^(crx_faolnafnngnfdaknnbpnkhgohbobgegn|chrome-faolnafnngnfdaknnbpnkhgohbobgegn-.+)$"] $ws8
+assign [instance="^(crx_ompifgpmddkgmclendfeacglnodjjndh|chrome-ompifgpmddkgmclendfeacglnodjjndh-.+)$"] $ws9
+assign [instance="^trello[.]com(_|$)"] $ws5
+assign [class="Google-chrome" instance="^(?!trello[.]com(_|$))"] $ws1
 assign [class="(?i)^firefox(-esr)?$"] $ws4
+assign [class="^Kiosk1080-[0-9]+$"] $ws4
 assign [class="Slack"] $ws9
 assign [class="Spotify"] $ws10
 
@@ -299,7 +321,7 @@ bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcu
 # Resize mode
 # ============================================================
 
-mode "resize" {
+mode "Resize  ·  H J K L  /  Esc" {
     bindsym h resize shrink width 50 px or 5 ppt
     bindsym j resize shrink height 50 px or 5 ppt
     bindsym k resize grow height 50 px or 5 ppt
@@ -310,7 +332,7 @@ mode "resize" {
     bindsym $mod+r mode "default"
 }
 
-bindsym $mod+r mode "resize"
+bindsym $mod+r mode "Resize  ·  H J K L  /  Esc"
 
 # ============================================================
 # Borders
@@ -320,35 +342,20 @@ default_border pixel 2
 default_floating_border pixel 2
 hide_edge_borders smart
 
-# Focused window
-# Inspired by AeroSpace / JankyBorders
-client.focused #47FF9C #011423 #CBE0F0 #47FF9C #47FF9C
+# Night Owl Studio     border  background text    split   edge
+client.focused          #47FF9C #103C3A #DDFFF0 #C792EA #47FF9C
+client.focused_inactive #426894 #0B2538 #A7C9FF #82AAFF #426894
+client.unfocused        #193A50 #011423 #8CA9BE #426894 #193A50
+client.urgent           #FF5874 #FF5874 #011423 #FF5874 #FF5874
 
-# Focused window inside inactive container
-client.focused_inactive #275378 #011423 #CBE0F0 #275378 #275378
-
-# Unfocused windows
-client.unfocused #214969 #011423 #5C7A91 #214969 #214969
-
-# Urgent window
-client.urgent #E52E2E #011423 #FFFFFF #E52E2E #E52E2E
-
-# ============================================================
-# Gaps
-# ============================================================
-
-# Same as AeroSpace
 gaps inner 6
 gaps outer 4
-
-# ============================================================
-# i3bar / i3blocks
-# ============================================================
+smart_gaps on
 
 bar {
     position top
     status_command /usr/bin/i3blocks -c ~/.config/i3/i3blocks.conf
-    tray_output none
+    tray_output primary
     separator_symbol "│"
     height 30
 

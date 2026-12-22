@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Start Work
+Comment=Open Chrome, Outlook, Teams and your project on the work screens
+Exec=sh -c "exec /usr/bin/python3 ~/.config/scripts/night_owl.py start-work"
+Icon=/home/johan/.config/i3/start-work.svg
+Terminal=false
+StartupNotify=false
+Categories=Office;
+Keywords=Project;Chrome;Outlook;Teams;Jobb;

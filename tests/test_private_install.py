@@ -42,6 +42,25 @@ class PrivateInstallationTests(unittest.TestCase):
             self.assertNotEqual(backup, second_backup)
             self.assertEqual((second_backup / ".config/i3/config").read_text(), "private customization")
 
+    def test_private_desktop_keeps_project_shortcuts_without_local_launchers(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            config = Path(temporary_directory) / ".config"
+            private_install.install_config(config.parent, apply=True)
+            for name in ("i3/start-work.desktop", "i3/start-work.svg", "i3/trello.desktop",
+                         "i3/trello.png", "scripts/scratchpad.sh", "scripts/scratchpad-overlay.py"):
+                self.assertFalse((config / name).exists(), name)
+            rules = (config / "i3/config").read_text()
+            self.assertNotIn("scratchpad", rules)
+            self.assertNotIn("dictation-test", rules)
+            self.assertNotIn("vasttrafik", rules)
+            self.assertIn("bindsym $mod+p $studio project", rules)
+            self.assertIn("bindsym $mod+F12 $studio keys", rules)
+            self.assertTrue((config / "scripts/night_owl.py").is_file())
+            shortcuts = (config / "i3/SHORTCUTS.md").read_text()
+            self.assertIn("| Super+P |", shortcuts)
+            self.assertNotIn("| Super+X |", shortcuts)
+            self.assertNotIn("| Super+T |", shortcuts)
+
     def test_installed_profile_has_no_work_rules_and_has_valid_shell_scripts(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             home = Path(temporary_directory)
